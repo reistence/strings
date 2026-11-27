@@ -1,6 +1,7 @@
 // The running app: camera, tracking, strings, sound, rendering, UI.
 // Loaded on demand after the start tap, so the intro page stays light.
 
+import { createCamera } from './camera'
 import { createTracker } from './tracking'
 import { Pinch } from './pinch'
 import { MAX_STRINGS, Strings } from './strings'
@@ -18,27 +19,17 @@ const isTouch = matchMedia('(pointer: coarse)').matches
 
 const options = {
   skeleton: load('skeleton', true),
-  // ?debug opens the Calibrate panel right away
+  // ?debug opens Tune right away
   calibrate: new URLSearchParams(location.search).has('debug'),
-}
-
-async function openCamera() {
-  const stream = await navigator.mediaDevices.getUserMedia({
-    video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' },
-    audio: false,
-  })
-  const video = document.createElement('video')
-  video.srcObject = stream
-  video.muted = true
-  video.playsInline = true
-  await video.play()
-  return video
 }
 
 /** Starts everything. `onStatus` reports progress; resolves once running. */
 export async function start(sound: Sound, onStatus: (message: string) => void) {
   onStatus('Opening the camera…')
-  const video = await openCamera()
+  const camera = createCamera()
+  await camera.start()
+  const video = camera.video
+  const canFlip = (await camera.count()) > 1
 
   onStatus('Loading hand tracking…')
   const tracker = await createTracker()
@@ -53,6 +44,7 @@ export async function start(sound: Sound, onStatus: (message: string) => void) {
   const ui = createUi({
     canFullscreen: document.fullscreenEnabled,
     canRecord,
+    canFlip,
     maxStrings: MAX_STRINGS,
     onSave: (recording) => void saveRecording(recording.file),
     onAction(action) {
@@ -75,6 +67,9 @@ export async function start(sound: Sound, onStatus: (message: string) => void) {
         case 'record':
           ui.setRecording(recorder.toggle())
           break
+        case 'flip':
+          void camera.flip()
+          break
       }
     },
   })
@@ -90,7 +85,7 @@ export async function start(sound: Sound, onStatus: (message: string) => void) {
 
   function frame() {
     const now = performance.now() / 1000
-    const hands = tracker.detect(video, renderer.cover)
+    const hands = tracker.detect(video, renderer.cover, camera.mirrored)
 
     if (fists.update(hands, now)) strings.clear()
 
@@ -109,6 +104,7 @@ export async function start(sound: Sound, onStatus: (message: string) => void) {
       strings: strings.list,
       now,
       skeleton: options.skeleton,
+      mirrored: camera.mirrored,
     })
 
     ui.update({

@@ -5,7 +5,7 @@ import { filterParams, resetFilter, saveFilter } from './filter'
 import type { Recording } from './recorder'
 import type { Hands } from './tracking'
 
-export type Action = 'skeleton' | 'fullscreen' | 'record' | 'clear' | 'calibrate'
+export type Action = 'skeleton' | 'fullscreen' | 'record' | 'clear' | 'calibrate' | 'flip'
 
 const KEYS: Record<string, Action> = {
   s: 'skeleton',
@@ -13,6 +13,7 @@ const KEYS: Record<string, Action> = {
   r: 'record',
   x: 'clear',
   c: 'calibrate',
+  v: 'flip',
 }
 
 const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!
@@ -20,6 +21,8 @@ const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>
 export type UiOptions = {
   canFullscreen: boolean
   canRecord: boolean
+  /** more than one camera: show Flip */
+  canFlip: boolean
   maxStrings: number
   onAction: (action: Action) => void
   onSave: (recording: Recording) => void
@@ -32,7 +35,14 @@ export type HudState = {
   resolution: { x: number; y: number }
 }
 
-export function createUi({ canFullscreen, canRecord, maxStrings, onAction, onSave }: UiOptions) {
+export function createUi({
+  canFullscreen,
+  canRecord,
+  canFlip,
+  maxStrings,
+  onAction,
+  onSave,
+}: UiOptions) {
   const hud = $<HTMLElement>('#hud')
   const toolbar = $<HTMLElement>('#toolbar')
   const calibrate = $<HTMLElement>('#calibrate')
@@ -56,6 +66,7 @@ export function createUi({ canFullscreen, canRecord, maxStrings, onAction, onSav
   }
   if (!canFullscreen) drop('fullscreen')
   if (!canRecord) drop('record')
+  if (!canFlip) drop('flip')
 
   for (const b of toolbar.querySelectorAll<HTMLButtonElement>('[data-action]')) {
     b.title = `${b.textContent} (${b.dataset.key})`

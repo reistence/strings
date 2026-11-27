@@ -25,9 +25,12 @@ The interface is a thin HUD in the corners of the screen. The controls sit top r
 |---|---|---|
 | `S` | Skeleton | show or hide the tracked hand skeleton (on by default) |
 | `F` | Fullscreen | also double-click the scene (not available on phones) |
+| `V` | Flip | switch between front and back camera (shown only with more than one camera) |
 | `R` | Rec | record video with sound; stop to save it |
 | `X` | Clear | remove every string |
 | `C` | Tune | live tracking readings and the jitter filter |
+
+The front camera is shown mirrored, like a mirror. The back camera isn't, so you can point your phone at someone else's hands.
 
 Recordings are MP4 (H.264 + AAC) where the browser supports it, and WebM elsewhere. Desktop browsers download the file. Phones open the share sheet, so you can save it to Photos.
 

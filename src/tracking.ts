@@ -2,7 +2,7 @@
 // from a single model).
 //
 // Everything is converted to screen coordinates: x and y in 0..1, y up,
-// mirrored like a mirror, already corrected for the "cover" crop of the video.
+// mirrored for the front camera, already corrected for the "cover" crop of the video.
 // Hands come out in two slots sorted left to right on screen.
 
 import { FilesetResolver, GestureRecognizer } from '@mediapipe/tasks-vision'
@@ -61,7 +61,7 @@ export async function createTracker() {
 
   /** Hands in the current video frame. Without a new frame it returns the
    *  previous result instead of running recognition again. */
-  function detect(video: HTMLVideoElement, cover: Cover): Hands {
+  function detect(video: HTMLVideoElement, cover: Cover, mirrored: boolean): Hands {
     if (video.readyState < 2 || video.currentTime === lastVideoTime) return last
     lastVideoTime = video.currentTime
 
@@ -72,7 +72,7 @@ export async function createTracker() {
       gesture: result.gestures[i]?.[0],
     }))
 
-    last = assignSlots(raw).map((hand, i) => {
+    last = assignSlots(raw, mirrored).map((hand, i) => {
       if (!hand) {
         filters[i] = null
         lastWrists[i] = null
@@ -85,7 +85,7 @@ export async function createTracker() {
 
       const filter = (filters[i] ??= new HandFilter(filterParams))
       const landmarks = filter.filter(hand.landmarks, now / 1000)
-      const points = landmarks.map((p) => toScreen(p, cover))
+      const points = landmarks.map((p) => toScreen(p, cover, mirrored))
       return {
         points,
         thumb: points[THUMB_TIP],
@@ -102,10 +102,11 @@ export async function createTracker() {
 
 type RawHand = { landmarks: NormalizedLandmark[]; gesture?: Category }
 
-function toScreen(p: Point3, cover: Cover): Point {
-  // the video has y down and is not mirrored
+function toScreen(p: Point3, cover: Cover, mirrored: boolean): Point {
+  // the video has y down; the front camera is shown mirrored
+  const x = mirrored ? 1 - p.x : p.x
   return {
-    x: 0.5 + (1 - p.x - 0.5) / cover.x,
+    x: 0.5 + (x - 0.5) / cover.x,
     y: 0.5 + (1 - p.y - 0.5) / cover.y,
   }
 }
@@ -114,19 +115,21 @@ function distance3(a: Point3, b: Point3) {
   return Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z)
 }
 
-/** Mirrored screen x of the pinch point. */
-function centerX(hand: RawHand) {
-  return 1 - (hand.landmarks[THUMB_TIP].x + hand.landmarks[INDEX_TIP].x) / 2
+/** Screen x of the pinch point. */
+function centerX(hand: RawHand, mirrored: boolean) {
+  const x = (hand.landmarks[THUMB_TIP].x + hand.landmarks[INDEX_TIP].x) / 2
+  return mirrored ? 1 - x : x
 }
 
-function assignSlots(hands: RawHand[]): [RawHand | null, RawHand | null] {
+function assignSlots(hands: RawHand[], mirrored: boolean): [RawHand | null, RawHand | null] {
+  const xOf = (h: RawHand) => centerX(h, mirrored)
   if (hands.length >= 2) {
-    const [a, b] = hands.slice(0, 2).sort((m, n) => centerX(m) - centerX(n))
+    const [a, b] = hands.slice(0, 2).sort((m, n) => xOf(m) - xOf(n))
     return [a, b]
   }
   if (hands.length === 1) {
     const h = hands[0]
-    return centerX(h) < 0.5 ? [h, null] : [null, h]
+    return xOf(h) < 0.5 ? [h, null] : [null, h]
   }
   return [null, null]
 }

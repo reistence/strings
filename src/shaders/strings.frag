@@ -10,6 +10,7 @@
 // uPlucks  = last pluck of each string (t0, pos, color, dir)
 // uCover   = how much of the video stays visible in x and y after the
 //            "cover" crop
+// uMirror  = 1 for the front camera (shown like a mirror), 0 for a back one
 // uSkeleton = hand skeleton (2D canvas with alpha), above the video and
 //             below the strings; uSkeletonOn = 1 to show it
 
@@ -21,6 +22,7 @@ precision highp float;
 uniform sampler2D uVideo;
 uniform sampler2D uSkeleton;
 uniform float uSkeletonOn;
+uniform float uMirror;
 uniform vec2 uRes;
 uniform vec2 uCover;
 uniform vec4 uLive;
@@ -202,11 +204,9 @@ void main() {
 	vec2 res = vec2(REF_HEIGHT * uRes.x / uRes.y, REF_HEIGHT);
 	vec2 p = vUv * res;
 
-	// mirrored video, cropped to fill the screen
-	vec2 videoUv = vec2(
-		1.0 - (0.5 + (vUv.x - 0.5) * uCover.x),
-		0.5 + (vUv.y - 0.5) * uCover.y
-	);
+	// video cropped to fill the screen, mirrored for the front camera
+	vec2 videoUv = 0.5 + (vUv - 0.5) * uCover;
+	if (uMirror > 0.5) videoUv.x = 1.0 - videoUv.x;
 	vec3 col = texture(uVideo, videoUv).rgb;
 
 	if (uSkeletonOn > 0.5) {

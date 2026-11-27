@@ -21,6 +21,8 @@ export type Frame = {
   now: number
   /** true if the skeleton canvas was redrawn this frame */
   skeleton: boolean
+  /** front camera: show the video mirrored */
+  mirrored: boolean
 }
 
 export function createRenderer(
@@ -42,6 +44,7 @@ export function createRenderer(
     uVideo: { value: videoTexture },
     uSkeleton: { value: skeletonTexture },
     uSkeletonOn: { value: 0 },
+    uMirror: { value: 1 },
     uRes: { value: new THREE.Vector2() },
     uCover: { value: new THREE.Vector2(1, 1) },
     uLive: { value: new THREE.Vector4() },
@@ -96,7 +99,8 @@ export function createRenderer(
   video.addEventListener('resize', updateCover) // the camera changed resolution (e.g. phone rotated)
   resize()
 
-  function render({ holding, live, strings, now, skeleton }: Frame) {
+  function render({ holding, live, strings, now, skeleton, mirrored }: Frame) {
+    uniforms.uMirror.value = mirrored ? 1 : 0
     uniforms.uSkeletonOn.value = skeleton ? 1 : 0
     if (skeleton) skeletonTexture.needsUpdate = true
     uniforms.uLive.value.set(...live)
