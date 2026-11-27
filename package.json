@@ -1,0 +1,26 @@
+{
+  "name": "strings",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Stretch strings of light between your hands and pluck them. Hand tracking in the browser.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "setup": "bun scripts/setup-assets.ts",
+    "dev": "bun run setup && vite",
+    "build": "bun run setup && tsc && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc",
+    "format": "prettier --write src index.html"
+  },
+  "dependencies": {
+    "@mediapipe/tasks-vision": "1.2.3",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "prettier": "^3.10.1",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.0"
+  }
+}
