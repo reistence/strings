@@ -2,7 +2,7 @@
 
 Stretch strings of light between your hands, then pluck them.
 
-**[Try it live → td-strings.netlify.app](https://td-strings.netlify.app)**
+**[td-strings.netlify.app](https://td-strings.netlify.app)**
 
 Strings is a small instrument that runs in the browser. Your webcam tracks both hands, you pinch to stretch a glowing string, and you let go to pin it in place. When you swipe a fingertip across a pinned string, it vibrates, throws sparks and plays a note. Everything runs on your device.
 
