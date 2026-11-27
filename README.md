@@ -2,6 +2,8 @@
 
 Stretch strings of light between your hands, then pluck them.
 
+**[Try it live → td-strings.netlify.app](https://td-strings.netlify.app)**
+
 Strings is a small instrument that runs in the browser. Your webcam tracks both hands, you pinch to stretch a glowing string, and you let go to pin it in place. When you swipe a fingertip across a pinned string, it vibrates, throws sparks and plays a note. Everything runs on your device.
 
 ## Play
@@ -40,7 +42,7 @@ bun run dev
 
 Open the URL Vite prints, then tap **Turn on camera**. The first run downloads MediaPipe's hand model (~8 MB) into `public/models/`.
 
-The camera only works on `localhost` or over HTTPS. To try it on your phone, deploy it (see below) or put the dev server behind an HTTPS tunnel. Opening the plain `http://` LAN address on the phone won't give you a camera.
+The camera only works on `localhost` or over HTTPS. To try it on your phone, use the [live version](https://td-strings.netlify.app) or put the dev server behind an HTTPS tunnel. Opening the plain `http://` LAN address on the phone won't give you a camera.
 
 | Script | |
 |---|---|
@@ -97,12 +99,6 @@ If something doesn't work on your device, please open an issue.
 ## Privacy
 
 The camera feed is processed on your device and never uploaded. Pinned strings and your calibration are kept in your browser's localStorage. The only network requests are for the page itself and the MediaPipe model, both served from the same site.
-
-## Deploy
-
-The repo is ready for [Netlify](https://www.netlify.com): `netlify.toml` builds with Bun and publishes `dist/`. Import the repo in Netlify and every push to `main` deploys. The MediaPipe model is downloaded during the build, so it isn't committed.
-
-Any other static host works too: run `bun run build` and upload `dist/`. It must be served over HTTPS for the camera to work.
 
 ## Credits
 
